@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Die Weihnachtswerkstatt – Escape Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#0b1d3a,#12335a 60%,#1c4a3a);color:#fff7e6;font-family:Georgia,serif;min-height:100vh}
+#app{max-width:860px;margin:auto;padding:14px;position:relative;z-index:2}
+h1,h2{font-weight:normal;letter-spacing:2px;color:#ffe9a8;text-shadow:0 0 12px #e8a840}
+.scene{width:100%;border:3px solid #c0392b;border-radius:10px;box-shadow:0 0 25px #000a;display:block}
+.panel{background:#10283fcc;border:1px solid #d4af37;border-radius:10px;padding:16px;margin-top:12px}
+button{background:#b3202a;color:#fff;border:1px solid #ffd76a;padding:10px 18px;border-radius:6px;font-size:16px;cursor:pointer;font-family:inherit;margin:2px}
+button:hover{background:#d62b38;box-shadow:0 0 12px #ffd76a}
+input{background:#fffdf5;color:#222;border:2px solid #2e7d4f;border-radius:6px;padding:9px;font-size:16px;width:110px;margin:4px 6px 4px 0}
+.center{text-align:center}
+#msg{min-height:24px;margin-top:8px}
+.ok{color:#8ff0ac}.bad{color:#ffc9a0}
+#inv{font-size:22px;letter-spacing:8px;color:#ffd76a}
+.hide{display:none}
+.tw{animation:tw 2s infinite alternate}
+@keyframes tw{from{opacity:.4}to{opacity:1}}
+.math{font-family:"Courier New",monospace;color:#ffd76a}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="app">
+
+<div id="start" class="center">
+<h1>🎄 DIE WEIHNACHTSWERKSTATT 🎄</h1>
+<svg class="scene" viewBox="0 0 800 450">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071433"/><stop offset="1" stop-color="#2b4a86"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<g fill="#fff">
+<circle class="tw" cx="80" cy="50" r="2"/><circle class="tw" cx="200" cy="90" r="2"/><circle class="tw" cx="330" cy="40" r="2"/><circle class="tw" cx="520" cy="70" r="2"/><circle class="tw" cx="700" cy="40" r="2"/><circle class="tw" cx="640" cy="120" r="2"/>
+</g>
+<polygon class="tw" points="400,30 408,52 432,52 412,66 420,90 400,76 380,90 388,66 368,52 392,52" fill="#ffd76a"/>
+<path d="M0 450V340Q200 300 400 340T800 330V450Z" fill="#f4f8ff"/>
+<rect x="250" y="220" width="300" height="140" fill="#7a4a2a"/>
+<polygon points="230,225 400,130 570,225" fill="#c0392b"/>
+<polygon points="230,225 400,130 570,225 540,225 400,150 260,225" fill="#fff"/>
+<rect x="370" y="270" width="60" height="90" fill="#4a2a14"/>
+<rect class="tw" x="280" y="250" width="50" height="50" fill="#ffd76a"/>
+<rect class="tw" x="470" y="250" width="50" height="50" fill="#ffd76a"/>
+<g transform="translate(90 250)"><polygon points="60,0 20,90 100,90" fill="#1f7a45"/><polygon points="60,40 5,140 115,140" fill="#1f7a45"/><rect x="50" y="140" width="20" height="30" fill="#5a3a1a"/><circle class="tw" cx="40" cy="80" r="5" fill="#ff4d4d"/><circle class="tw" cx="80" cy="115" r="5" fill="#ffd76a"/><circle class="tw" cx="55" cy="40" r="4" fill="#6ab0ff"/></g>
+<g transform="translate(640 250)"><polygon points="60,0 20,90 100,90" fill="#1f7a45"/><polygon points="60,40 5,140 115,140" fill="#1f7a45"/><rect x="50" y="140" width="20" height="30" fill="#5a3a1a"/><circle class="tw" cx="45" cy="95" r="5" fill="#ff4d4d"/><circle class="tw" cx="80" cy="60" r="5" fill="#ffd76a"/></g>
+<path d="M240 232Q320 262 400 232T560 232" stroke="#2b2b2b" fill="none"/>
+<g class="tw"><circle cx="280" cy="244" r="5" fill="#ff4d4d"/><circle cx="340" cy="252" r="5" fill="#6ab0ff"/><circle cx="400" cy="244" r="5" fill="#ffd76a"/><circle cx="460" cy="252" r="5" fill="#8ff0ac"/><circle cx="520" cy="244" r="5" fill="#ff4d4d"/></g>
+</svg>
+<div class="panel">
+<p>Ton an! Der Weihnachtsmann braucht Hilfe: Die Zahlenschlösser in seiner Werkstatt sind eingefroren. Nur dein Wissen über <b>Geraden</b> kann sie öffnen.</p>
+<button onclick="begin()">🎅 Werkstatt betreten</button>
+</div>
+</div>
+
+<div id="game" class="hide">
+<h2 id="title"></h2>
+<div id="sceneBox"></div>
+<div class="panel">
+<p id="story"></p>
+<p class="math" id="task"></p>
+<div id="inputs"></div>
+<button onclick="check()">Prüfen</button>
+<button onclick="hint()">💡 Hinweis</button>
+<button onclick="speakCur()">🔊 Vorlesen</button>
+<button onclick="toggleMusic()">🎵 Musik an/aus</button>
+<div id="msg"></div>
+</div>
+<div class="panel center">Gefundene Ziffern des Tresorcodes: <span id="inv">_ _ _ _ _ _</span></div>
+</div>
+
+<div id="final" class="hide center">
+<h2>DER GESCHENKE-TRESOR</h2>
+<svg class="scene" viewBox="0 0 800 300"><rect width="800" height="300" fill="#12335a"/><rect x="300" y="50" width="200" height="220" rx="12" fill="#b3202a" stroke="#ffd76a" stroke-width="6"/><rect x="390" y="50" width="20" height="220" fill="#ffd76a"/><circle cx="400" cy="160" r="30" fill="#ffd76a" stroke="#8a6a10" stroke-width="4"/><path d="M400 50q-50-40-60-10t60 10q50-40 60-10t-60 10" fill="#ffd76a"/></svg>
+<div class="panel">
+<p>Sechs Ziffern öffnen den Tresor. Gib sie in der Reihenfolge der Räume ein.</p>
+<input id="code" maxlength="6" style="width:160px;letter-spacing:6px;text-align:center">
+<button onclick="openDoor()">Tresor öffnen</button>
+<div id="fmsg"></div>
+</div>
+</div>
+
+<div id="win" class="hide center">
+<h2>FROHE WEIHNACHTEN!</h2>
+<svg class="scene" viewBox="0 0 800 300"><rect width="800" height="300" fill="#0b1d3a"/><path d="M0 300V240Q200 210 400 245T800 235V300Z" fill="#f4f8ff"/><g transform="translate(250 150)"><rect width="80" height="80" fill="#c0392b"/><rect x="35" width="10" height="80" fill="#ffd76a"/></g><g transform="translate(400 120)"><rect width="110" height="110" fill="#1f7a45"/><rect x="50" width="10" height="110" fill="#ffd76a"/></g><g transform="translate(560 170)"><rect width="70" height="70" fill="#2b6cd0"/><rect x="30" width="10" height="70" fill="#ffd76a"/></g><polygon class="tw" points="400,20 410,50 440,50 415,68 425,98 400,80 375,98 385,68 360,50 390,50" fill="#ffd76a"/></svg>
+<div class="panel"><p>Alle Geschenke sind gerettet! Du hast Steigung, Nullstelle, Punktprobe, Schnittpunkt, y-Achsenabschnitt und Gewinnschwelle gemeistert.</p><button onclick="location.reload()">Nochmal spielen</button></div>
+</div>
+</div>
+
+<script>
+// Schnee
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<120;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.5+Math.random()*1.5});
+(function snow(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.85)';
+fl.forEach(f=>{f.y+=f.s;f.x+=Math.sin(f.y/40);if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});
+requestAnimationFrame(snow)})();
+
+// Musik: Spieluhr
+let ac,master,musicOn=true;
+const melody=[392,392,440,392,523.3,494,392,392,440,392,587.3,523.3,392,392,784,659.3,523.3,494,440,698.5,698.5,659.3,523.3,587.3,523.3];
+const lens=[.5,.5,1,1,1,2,.5,.5,1,1,1,2,.5,.5,1,1,1,1,2,.5,.5,1,1,1,2];
+function startMusic(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.gain.value=.18;master.connect(ac.destination);
+ let i=0;
+ (function note(){
+  const f=melody[i%melody.length],d=lens[i%lens.length]*.45;
+  const o=ac.createOscillator();o.type='sine';o.frequency.value=f;
+  const o2=ac.createOscillator();o2.type='sine';o2.frequency.value=f*3;
+  const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);
+  g.gain.linearRampToValueAtTime(.5,ac.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.6);
+  const g2=ac.createGain();g2.gain.value=.15;
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
+  o.start();o2.start();o.stop(ac.currentTime+1.7);o2.stop(ac.currentTime+1.7);
+  i++;setTimeout(note,d*1000+(i%melody.length==0?2500:0));
+ })();
+}
+function toggleMusic(){if(!ac)return;musicOn=!musicOn;master.gain.value=musicOn?.18:0}
+function sfx(ok){
+ if(!ac)return;const t=ac.currentTime;
+ (ok?[784,988,1175,1568]:[330,294]).forEach((f,k)=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.18,t+k*.12);g.gain.exponentialRampToValueAtTime(.001,t+k*.12+.5);
+  o.connect(g);g.connect(ac.destination);o.start(t+k*.12);o.stop(t+k*.12+.6);
+ });
+}
+// Sprecher (freundliche Stimme)
+let voice=null;
+function pickVoice(){
+ const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('de'));
+ const pref=['natural','google','katja','anna','vicki','marlene','petra','hedda','female','weiblich'];
+ for(const p of pref){const f=vs.find(v=>v.name.toLowerCase().includes(p));if(f){voice=f;return}}
+ voice=vs[0]||null;
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.95;u.pitch=1.05;u.volume=1;
+ if(voice)u.voice=voice;speechSynthesis.speak(u);
+}
+const intro="Hallo und herzlich willkommen in meiner Weihnachtswerkstatt! Ich bin so froh, dass du da bist. Ein Eissturm hat alle Zahlenschlösser eingefroren, und die Geschenke für die Kinder sind im Tresor eingeschlossen. Aber keine Sorge, gemeinsam schaffen wir das! Sechs Räume warten auf dich. In jedem löst du eine Aufgabe zu Geraden und bekommst eine Ziffer. Mit allen sechs Ziffern öffnest du den Tresor. Lass dir Zeit, ich glaube an dich. Frohe Weihnachten!";
+
+// Szenen
+const base=(inner,c1,c2)=>`<svg class="scene" viewBox="0 0 800 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="300" fill="url(#g)"/>${inner}<rect y="270" width="800" height="30" fill="#f4f8ff"/></svg>`;
+const lights=(y)=>`<path d="M0 ${y}Q100 ${y+30} 200 ${y}T400 ${y}T600 ${y}T800 ${y}" stroke="#222" fill="none" stroke-width="2"/>`+[...Array(16)].map((_,i)=>`<circle class="tw" style="animation-delay:${i*.2}s" cx="${25+i*50}" cy="${y+(i%2?18:12)}" r="6" fill="${['#ff4d4d','#ffd76a','#6ab0ff','#8ff0ac'][i%4]}"/>`).join('');
+const scenes=[
+ base(`${lights(20)}<rect x="60" y="80" width="680" height="190" fill="#5a3a1a"/><g>${[...Array(8)].map((_,i)=>`<rect x="${80+i*82}" y="100" width="64" height="55" fill="${['#c0392b','#1f7a45','#2b6cd0','#d4af37'][i%4]}"/><rect x="${80+i*82}" y="185" width="64" height="55" fill="${['#2b6cd0','#d4af37','#c0392b','#1f7a45'][i%4]}"/>`).join('')}</g>`,'#1b2f55','#2a4a7a'),
+ base(`${lights(18)}<polygon points="400,40 250,270 550,270" fill="#1f7a45"/><polygon points="400,90 200,270 600,270" fill="#1f7a45" opacity=".8"/><g class="tw"><circle cx="360" cy="170" r="9" fill="#ff4d4d"/><circle cx="440" cy="200" r="9" fill="#ffd76a"/><circle cx="400" cy="130" r="9" fill="#6ab0ff"/><circle cx="330" cy="240" r="9" fill="#ffd76a"/><circle cx="470" cy="245" r="9" fill="#ff4d4d"/></g><polygon class="tw" points="400,5 408,28 432,28 412,42 420,66 400,52 380,66 388,42 368,28 392,28" fill="#ffd76a"/><g stroke="#fff" stroke-width="2" opacity=".6"><line x1="60" y1="250" x2="320" y2="120"/></g>`,'#102a4a','#1c4a6a'),
+ base(`<rect x="80" y="60" width="640" height="210" fill="#8a2a2a"/><rect x="100" y="80" width="190" height="130" fill="#0b1d3a" stroke="#ffd76a" stroke-width="5"/><g fill="#fff"><circle cx="130" cy="110" r="3"/><circle cx="220" cy="150" r="3"/><circle cx="250" cy="100" r="3"/></g><rect x="330" y="150" width="360" height="30" fill="#7a4a2a"/><rect x="350" y="180" width="20" height="90" fill="#5a3a1a"/><rect x="650" y="180" width="20" height="90" fill="#5a3a1a"/><g><rect x="400" y="110" width="50" height="40" fill="#fff"/><path d="M400 110h50l-25 -25z" fill="#d4af37"/></g><g transform="translate(520 100)"><rect width="40" height="50" fill="#1f7a45"/><rect x="16" width="8" height="50" fill="#ffd76a"/></g>`,'#2a1a2a','#4a2a2a'),
+ base(`${lights(20)}<g fill="#fff" opacity=".95">${[...Array(10)].map((_,i)=>`<polygon class="tw" style="animation-delay:${i*.3}s" points="${80+i*68},${90+(i*37)%110} ${88+i*68},${112+(i*37)%110} ${112+i*68},${112+(i*37)%110} ${92+i*68},${126+(i*37)%110} ${100+i*68},${150+(i*37)%110} ${80+i*68},${136+(i*37)%110} ${60+i*68},${150+(i*37)%110} ${68+i*68},${126+(i*37)%110} ${48+i*68},${112+(i*37)%110} ${72+i*68},${112+(i*37)%110}"/>`).join('')}</g><g stroke="#8ff0ac" stroke-width="3"><line x1="100" y1="250" x2="700" y2="90"/><line x1="100" y1="90" x2="700" y2="250"/></g><circle cx="400" cy="170" r="10" fill="#ffd76a"/>`,'#0a1a3a','#1c3a7a'),
+ base(`<path d="M0 270L120 200L250 230L400 170L600 220L800 180V270Z" fill="#e8f0ff"/><g transform="translate(450 150)"><rect width="150" height="60" rx="10" fill="#b3202a"/><rect x="-30" y="25" width="190" height="8" fill="#ffd76a"/><path d="M-10 70Q75 90 160 70" stroke="#ffd76a" fill="none" stroke-width="5"/><circle cx="-20" cy="10" r="14" fill="#c0392b"/></g><g transform="translate(220 160)"><ellipse cx="40" cy="30" rx="35" ry="20" fill="#8a5a2a"/><circle cx="85" cy="10" r="14" fill="#8a5a2a"/><circle cx="98" cy="2" r="4" fill="#ff2a2a" class="tw"/><path d="M85 -4l-8-20M90 -4l8-20" stroke="#5a3a1a" stroke-width="3"/><rect x="15" y="45" width="6" height="25" fill="#5a3a1a"/><rect x="55" y="45" width="6" height="25" fill="#5a3a1a"/></g><path d="M60 60L760 260" stroke="#ffd76a" stroke-width="2" opacity=".5" stroke-dasharray="6 6"/>`,'#071433','#233a7a'),
+ base(`<rect x="40" y="70" width="720" height="200" fill="#c0392b"/><rect x="40" y="70" width="720" height="20" fill="#fff"/><rect x="330" y="120" width="140" height="100" fill="#222" stroke="#d4af37" stroke-width="5"/><path d="M335 220V150Q400 80 465 150V220Z" fill="#ff7a1a" class="tw"/><path d="M370 220V170Q400 125 430 170V220Z" fill="#ffd76a" class="tw"/><g transform="translate(120 130)"><rect width="60" height="60" fill="#1f7a45"/><rect x="26" width="8" height="60" fill="#ffd76a"/></g><g transform="translate(590 150)"><rect width="50" height="50" fill="#2b6cd0"/><rect x="21" width="8" height="50" fill="#ffd76a"/></g><g><circle cx="200" cy="100" r="14" fill="#fff"/><circle cx="200" cy="125" r="18" fill="#fff"/><circle cx="196" cy="98" r="2"/><circle cx="204" cy="98" r="2"/><polygon points="200,102 214,105 200,108" fill="#ff7a1a"/></g>`,'#2a1018','#4a1a1a')
+];
+
+const rooms=[
+ {name:"Raum 1 – Das Geschenkelager",digit:7,
+  story:"Die Wichtel haben eine Rutschbahn für Pakete gebaut. Sie läuft gerade durch zwei Markierungen.",
+  task:"Die Rutsche geht durch P(1 | 3) und Q(3 | 11). Wie groß ist die Steigung m?",
+  fields:[["m",4]],hint:"m = (y₂ − y₁) / (x₂ − x₁) = (11 − 3) / (3 − 1)."},
+ {name:"Raum 2 – Der Tannenwald",digit:2,
+  story:"Eine Lichterkette spannt sich schräg zum Boden. Wo sie den Boden, also die x-Achse, berührt, steckt der Schlüssel im Schnee.",
+  task:"Die Lichterkette ist g: y = −2x + 6. Bestimme die Nullstelle x₀.",
+  fields:[["x₀",3]],hint:"Setze y = 0 und löse nach x auf: 0 = −2x + 6."},
+ {name:"Raum 3 – Die Wunschzettel-Stube",digit:4,
+  story:"Der Weihnachtsmann prüft, ob ein Wunsch zur Wunschgeraden passt. Der Punkt A(4 | a) muss genau darauf liegen.",
+  task:"g: y = 0,5x + 3. Für welchen Wert a liegt A(4 | a) auf g?",
+  fields:[["a",5]],hint:"Punktprobe: Setze x = 4 in die Geradengleichung ein."},
+ {name:"Raum 4 – Die Sternenhalle",digit:1,
+  story:"Zwei Sternschnuppen ziehen ihre Bahn. Dort, wo sie sich kreuzen, versteckt sich die nächste Ziffer.",
+  task:"g: y = 2x + 1 und h: y = −x + 7. Bestimme den Schnittpunkt S(x | y).",
+  fields:[["x",2],["y",5]],hint:"Gleichsetzen: 2x + 1 = −x + 7. Danach x in g einsetzen."},
+ {name:"Raum 5 – Der Schlittenhangar",digit:9,
+  story:"Der Schlitten fliegt auf einer Geraden. Du kennst die Steigung und einen Punkt der Flugbahn. Gesucht ist der Startpunkt auf der y-Achse.",
+  task:"Eine Gerade hat die Steigung m = 3 und geht durch P(2 | 7). Wie lautet der y-Achsenabschnitt b in y = mx + b?",
+  fields:[["b",1]],hint:"Setze m, x und y in y = mx + b ein: 7 = 3·2 + b."},
+ {name:"Raum 6 – Die Backstube",digit:3,
+  story:"Die Wichtel wollen auf dem Weihnachtsmarkt Lebkuchenherzen verkaufen. Der Stand kostet 30 € Miete, egal wie viel verkauft wird. Für jedes Herz fallen 0,50 € Zutaten an. Verkauft wird jedes Herz für 2 €. Die Wichtel möchten wissen, ab wann sie keinen Verlust mehr machen.",
+  task:"Kosten: K(x) = 0,5x + 30. Erlös: E(x) = 2x. Bei wie vielen verkauften Herzen sind Kosten und Erlös gleich (Gewinnschwelle)?",
+  fields:[["Anzahl Herzen",20]],hint:"Setze K(x) = E(x): 0,5x + 30 = 2x. Löse nach x auf. Zur Kontrolle: Rechne beide Seiten für dein Ergebnis aus."}
+];
+let cur=0,found=[];
+
+function begin(){
+ startMusic();
+ document.getElementById('start').classList.add('hide');
+ document.getElementById('game').classList.remove('hide');
+ speak(intro);
+ const wait=()=>{if(speechSynthesis.speaking)setTimeout(wait,500);else setTimeout(speakCur,800)};
+ show();setTimeout(wait,1500);
+}
+function show(){
+ const r=rooms[cur];
+ title.textContent=r.name;sceneBox.innerHTML=scenes[cur];
+ story.textContent=r.story;task.textContent=r.task;
+ inputs.innerHTML=r.fields.map((f,i)=>`<label>${f[0]} = <input id="f${i}" autocomplete="off"></label>`).join('');
+ msg.textContent='';renderInv();
+}
+function renderInv(){inv.textContent=rooms.map((r,i)=>found[i]!==undefined?found[i]:'_').join(' ')}
+function speakCur(){speak(rooms[cur].story.replace(/€/g," Euro")+" "+rooms[cur].task.replace(/\|/g," Strich ").replace(/−/g,"minus ").replace(/·/g," mal ").replace(/€/g," Euro"))}
+function hint(){msg.className='';msg.textContent="💡 "+rooms[cur].hint}
+function check(){
+ const r=rooms[cur];
+ const ok=r.fields.every((f,i)=>{
+  const v=parseFloat(document.getElementById('f'+i).value.replace(',','.').replace('−','-'));
+  return Math.abs(v-f[1])<1e-6;
+ });
+ if(!ok){sfx(false);msg.className='bad';msg.textContent="Das Schloss ist noch eingefroren … Das war noch nicht ganz richtig. Probier es gern noch einmal!";speak("Das war noch nicht ganz richtig. Probier es gern noch einmal, du schaffst das.");return}
+ sfx(true);found[cur]=r.digit;renderInv();
+ msg.className='ok';msg.innerHTML=`Das Eis schmilzt! Du findest die Ziffer <b>${r.digit}</b>.`;
+ speak("Wunderbar, das ist richtig! Die Ziffer lautet "+r.digit+".");
+ setTimeout(()=>{
+  cur++;
+  if(cur<rooms.length){show();setTimeout(speakCur,2500)}
+  else{game.classList.add('hide');final.classList.remove('hide');speak("Super gemacht! Du stehst vor dem Geschenke-Tresor. Gib jetzt den Code ein.")}
+ },3200);
+}
+function openDoor(){
+ const code=rooms.map(r=>r.digit).join('');
+ if(document.getElementById('code').value.trim()===code){
+  sfx(true);final.classList.add('hide');win.classList.remove('hide');
+  speak("Der Tresor springt auf! Alle Geschenke sind gerettet. Vielen Dank für deine Hilfe, und frohe Weihnachten!");
+ }else{sfx(false);fmsg.className='bad';fmsg.textContent="Das ist noch nicht der richtige Code. Nutze die Ziffern in der Reihenfolge der Räume."}
+}
+</script>
+</body>
+</html>
